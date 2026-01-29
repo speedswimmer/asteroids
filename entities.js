@@ -300,6 +300,7 @@ class UFO {
         this.size = size; // 'large' or 'small'
         this.radius = size === 'large' ? 25 : 15;
         this.points = size === 'large' ? 200 : 1000;
+        this.health = size === 'large' ? 2 : 1; // Large UFO needs 2 hits
 
         // Spawn from left or right edge
         const fromLeft = Math.random() < 0.5;
@@ -318,6 +319,15 @@ class UFO {
 
         this.canvasWidth = canvasWidth;
         this.canvasHeight = canvasHeight;
+
+        // Flicker effect when damaged
+        this.flickerTime = 0;
+        this.flickering = false;
+    }
+
+    startFlicker() {
+        this.flickering = true;
+        this.flickerTime = 30; // Flicker for 30 frames (0.5 seconds)
     }
 
     update() {
@@ -344,6 +354,14 @@ class UFO {
 
         // Update shoot timer
         this.shootTimer++;
+
+        // Update flicker
+        if (this.flickering) {
+            this.flickerTime--;
+            if (this.flickerTime <= 0) {
+                this.flickering = false;
+            }
+        }
     }
 
     canShoot() {
@@ -372,10 +390,16 @@ class UFO {
     }
 
     render(ctx) {
+        // Skip rendering every other frame when flickering for visual effect
+        if (this.flickering && this.flickerTime % 4 < 2) {
+            return;
+        }
+
         ctx.save();
         ctx.translate(this.x, this.y);
 
-        ctx.strokeStyle = '#fff';
+        // Change color when damaged (flickering)
+        ctx.strokeStyle = this.flickering ? '#ff6666' : '#fff';
         ctx.lineWidth = 2;
 
         // Draw classic UFO shape

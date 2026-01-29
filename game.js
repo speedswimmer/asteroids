@@ -26,6 +26,7 @@ class Game {
         this.scoreElement = document.getElementById('score');
         this.livesElement = document.getElementById('lives');
         this.highScoreElement = document.getElementById('highScore');
+        this.levelElement = document.getElementById('level');
         this.shipsDestroyedElement = document.getElementById('shipsDestroyed');
         this.overlay = document.getElementById('overlay');
         this.message = document.getElementById('message');
@@ -36,6 +37,10 @@ class Game {
         this.level = 1;
         this.highScore = this.loadHighScore();
         this.shipsDestroyed = 0;
+        this.nextExtraLife = 10000; // Extra life every 10,000 points
+
+        // Initialize starfield background
+        this.stars = this.createStarfield();
 
         this.ship = null;
         this.asteroids = [];
@@ -166,6 +171,7 @@ class Game {
         this.lives = 3;
         this.level = 1;
         this.shipsDestroyed = 0;
+        this.nextExtraLife = 10000;
         this.updateUI();
 
         this.ship = new Ship(CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2);
@@ -196,6 +202,49 @@ class Game {
 
     distanceBetween(x1, y1, x2, y2) {
         return Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2);
+    }
+
+    createStarfield() {
+        const stars = [];
+        for (let i = 0; i < 100; i++) {
+            stars.push({
+                x: Math.random() * CANVAS_WIDTH,
+                y: Math.random() * CANVAS_HEIGHT,
+                size: Math.random() * 2 + 0.5,
+                brightness: Math.random() * 0.5 + 0.3,
+                twinkleSpeed: Math.random() * 0.02 + 0.01,
+                twinklePhase: Math.random() * Math.PI * 2
+            });
+        }
+        return stars;
+    }
+
+    renderStarfield() {
+        const time = Date.now() * 0.001;
+        this.stars.forEach(star => {
+            // Calculate twinkle effect
+            const twinkle = Math.sin(time * star.twinkleSpeed * 10 + star.twinklePhase);
+            const alpha = star.brightness + twinkle * 0.2;
+
+            this.ctx.fillStyle = `rgba(255, 255, 255, ${Math.max(0.1, alpha)})`;
+            this.ctx.beginPath();
+            this.ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+            this.ctx.fill();
+        });
+    }
+
+    addScore(points) {
+        const oldScore = this.score;
+        this.score += points;
+
+        // Check for extra life
+        if (oldScore < this.nextExtraLife && this.score >= this.nextExtraLife) {
+            this.lives++;
+            this.nextExtraLife += 10000;
+            soundManager.extraLife();
+        }
+
+        this.updateUI();
     }
 
     handleInput() {
@@ -336,8 +385,7 @@ class Game {
                         explosionSizes.push(asteroid.size);
 
                         // Add score
-                        this.score += asteroid.points;
-                        this.updateUI();
+                        this.addScore(asteroid.points);
 
                         // Split asteroid
                         const newAsteroids = asteroid.split();
@@ -452,13 +500,18 @@ class Game {
             this.ufos.forEach((ufo, ufoIndex) => {
                 if (this.distanceBetween(bullet.x, bullet.y, ufo.x, ufo.y) < ufo.radius) {
                     bulletsToRemove.push(bulletIndex);
-                    if (!ufosToRemove.includes(ufoIndex)) {
+                    ufo.health--;
+
+                    if (ufo.health <= 0 && !ufosToRemove.includes(ufoIndex)) {
                         ufosToRemove.push(ufoIndex);
-                        this.score += ufo.points;
-                        this.updateUI();
+                        this.addScore(ufo.points);
                         soundManager.ufoExplosion();
                         // Spawn explosion effect
                         this.explosions.push(new Explosion(ufo.x, ufo.y, ufo.size));
+                    } else if (ufo.health > 0) {
+                        // UFO was hit but not destroyed - play hit sound and start flicker
+                        soundManager.ufoHit();
+                        ufo.startFlicker();
                     }
                 }
             });
@@ -513,6 +566,7 @@ class Game {
 
     nextLevel() {
         this.level++;
+        this.updateUI();
         this.ship.reset(CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2);
         this.spawnAsteroids(INITIAL_ASTEROIDS + this.level - 1);
     }
@@ -521,6 +575,9 @@ class Game {
         this.scoreElement.textContent = this.score;
         this.livesElement.textContent = this.lives;
         this.highScoreElement.textContent = this.highScore;
+        if (this.levelElement) {
+            this.levelElement.textContent = this.level;
+        }
         if (this.shipsDestroyedElement) {
             this.shipsDestroyedElement.textContent = this.shipsDestroyed;
         }
@@ -530,6 +587,9 @@ class Game {
         // Clear canvas with dark blue background
         this.ctx.fillStyle = '#0a1628';
         this.ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+        // Render starfield
+        this.renderStarfield();
 
         if (this.state === GameState.START) return;
 

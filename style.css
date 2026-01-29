@@ -99,3 +99,7 @@ canvas {
 .ui .high-score {
     color: #ffcc00;
 }
+
+.ui .level {
+    color: #66ccff;
+}
