@@ -174,103 +174,58 @@ class Asteroid {
         ctx.translate(this.x, this.y);
         ctx.rotate(this.angle);
 
-        // Draw main asteroid shape path
-        const drawShape = () => {
-            ctx.beginPath();
-            for (let i = 0; i < this.vertices.length; i++) {
-                const vertex = this.vertices[i];
-                const x = Math.cos(vertex.angle) * vertex.distance;
-                const y = Math.sin(vertex.angle) * vertex.distance;
-                if (i === 0) {
-                    ctx.moveTo(x, y);
-                } else {
-                    ctx.lineTo(x, y);
-                }
-            }
-            ctx.closePath();
-        };
+        // Create stone texture with gradient
+        const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, this.radius);
+        gradient.addColorStop(0, '#6b6b6b');
+        gradient.addColorStop(0.5, '#4a4a4a');
+        gradient.addColorStop(1, '#2d2d2d');
 
-        // Base gradient - darker, more rocky colors
-        const gradient = ctx.createRadialGradient(
-            -this.radius * 0.3, -this.radius * 0.3, 0,
-            0, 0, this.radius
-        );
-        gradient.addColorStop(0, '#7a7a7a');
-        gradient.addColorStop(0.4, '#5a5a5a');
-        gradient.addColorStop(0.8, '#3a3a3a');
-        gradient.addColorStop(1, '#2a2a2a');
-
-        drawShape();
-        ctx.fillStyle = gradient;
-        ctx.fill();
-
-        // Add inner facets for 3D rock appearance
-        ctx.save();
-        ctx.clip();
-
-        // Draw angular shadow facets
-        for (let i = 0; i < this.vertices.length; i++) {
-            const v1 = this.vertices[i];
-            const v2 = this.vertices[(i + 1) % this.vertices.length];
-
-            const x1 = Math.cos(v1.angle) * v1.distance * 0.7;
-            const y1 = Math.sin(v1.angle) * v1.distance * 0.7;
-            const x2 = Math.cos(v2.angle) * v2.distance * 0.7;
-            const y2 = Math.sin(v2.angle) * v2.distance * 0.7;
-
-            // Alternating light and dark facets
-            if (i % 2 === 0) {
-                ctx.fillStyle = 'rgba(0, 0, 0, 0.15)';
-            } else {
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-            }
-
-            ctx.beginPath();
-            ctx.moveTo(0, 0);
-            ctx.lineTo(x1, y1);
-            ctx.lineTo(x2, y2);
-            ctx.closePath();
-            ctx.fill();
-        }
-
-        // Draw cracks/fissures
-        ctx.strokeStyle = 'rgba(0, 0, 0, 0.4)';
-        ctx.lineWidth = 1;
-        for (let i = 0; i < 3; i++) {
-            const startVertex = this.vertices[i * 3 % this.vertices.length];
-            const midX = Math.cos(startVertex.angle) * startVertex.distance * 0.3;
-            const midY = Math.sin(startVertex.angle) * startVertex.distance * 0.3;
-            const endX = Math.cos(startVertex.angle + 0.5) * this.radius * 0.5;
-            const endY = Math.sin(startVertex.angle + 0.5) * this.radius * 0.5;
-
-            ctx.beginPath();
-            ctx.moveTo(midX, midY);
-            ctx.lineTo(endX, endY);
-            ctx.stroke();
-        }
-
-        ctx.restore();
-
-        // Draw outline with slight highlight on top-left
-        drawShape();
-        ctx.strokeStyle = '#666';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        // Subtle highlight edge
-        ctx.strokeStyle = 'rgba(150, 150, 150, 0.3)';
-        ctx.lineWidth = 1;
         ctx.beginPath();
-        for (let i = 0; i < Math.floor(this.vertices.length / 3); i++) {
+        for (let i = 0; i < this.vertices.length; i++) {
             const vertex = this.vertices[i];
             const x = Math.cos(vertex.angle) * vertex.distance;
             const y = Math.sin(vertex.angle) * vertex.distance;
+
             if (i === 0) {
                 ctx.moveTo(x, y);
             } else {
                 ctx.lineTo(x, y);
             }
         }
+        ctx.closePath();
+
+        // Fill with stone texture
+        ctx.fillStyle = gradient;
+        ctx.fill();
+
+        // Add surface detail (craters/bumps)
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+        for (let i = 0; i < this.vertices.length; i += 2) {
+            const vertex = this.vertices[i];
+            const craterX = Math.cos(vertex.angle) * vertex.distance * 0.5;
+            const craterY = Math.sin(vertex.angle) * vertex.distance * 0.5;
+            const craterSize = this.radius * 0.1 + (i % 3) * 2;
+            ctx.beginPath();
+            ctx.arc(craterX, craterY, craterSize, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Draw outline
+        ctx.strokeStyle = '#888';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i < this.vertices.length; i++) {
+            const vertex = this.vertices[i];
+            const x = Math.cos(vertex.angle) * vertex.distance;
+            const y = Math.sin(vertex.angle) * vertex.distance;
+
+            if (i === 0) {
+                ctx.moveTo(x, y);
+            } else {
+                ctx.lineTo(x, y);
+            }
+        }
+        ctx.closePath();
         ctx.stroke();
 
         ctx.restore();
