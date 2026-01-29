@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asteroids</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <canvas id="gameCanvas"></canvas>
+        <div class="ui">
+            <div class="score">SCORE: <span id="score">0</span></div>
+            <div class="high-score">HIGH: <span id="highScore">0</span></div>
+            <div class="ships-destroyed">DESTROYED: <span id="shipsDestroyed">0</span></div>
+            <div class="lives">LIVES: <span id="lives">3</span></div>
+        </div>
+        <div class="overlay" id="overlay">
+            <div class="message" id="message">
+                <h1>ASTEROIDS</h1>
+                <p>Press ENTER to Start</p>
+                <div class="controls">
+                    <p>← → or A D - Rotate</p>
+                    <p>↑ or W - Thrust</p>
+                    <p>↓ or S - Hyperspace</p>
+                    <p>SPACE - Fire</p>
+                    <p>P - Pause | ESC - Exit</p>
+                    <p>M - Toggle Sound</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="entities.js"></script>
+    <script src="sound.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>

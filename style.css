@@ -1,0 +1,101 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #060d18;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    font-family: 'Courier New', monospace;
+    overflow: hidden;
+}
+
+.game-container {
+    position: relative;
+}
+
+canvas {
+    display: block;
+    border: 2px solid #fff;
+}
+
+.ui {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    justify-content: space-between;
+    color: #fff;
+    font-size: 20px;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+    pointer-events: none;
+}
+
+.overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: rgba(0, 0, 0, 0.8);
+}
+
+.overlay.hidden {
+    display: none;
+}
+
+.message {
+    text-align: center;
+    color: #fff;
+}
+
+.message h1 {
+    font-size: 48px;
+    margin-bottom: 20px;
+    letter-spacing: 10px;
+    text-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+}
+
+.message p {
+    font-size: 18px;
+    margin: 10px 0;
+}
+
+.controls {
+    margin-top: 30px;
+    font-size: 14px;
+    color: #888;
+}
+
+.controls p {
+    margin: 5px 0;
+}
+
+.message .high-score {
+    color: #ffcc00;
+    font-size: 16px;
+}
+
+.message .new-high-score {
+    color: #00ff00;
+    font-size: 24px;
+    text-shadow: 0 0 15px rgba(0, 255, 0, 0.8);
+    animation: pulse 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+    from { opacity: 0.7; }
+    to { opacity: 1; }
+}
+
+.ui .high-score {
+    color: #ffcc00;
+}
