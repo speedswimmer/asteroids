@@ -4,6 +4,9 @@ class SoundManager {
         this.audioContext = null;
         this.enabled = true;
         this.initialized = false;
+        this.musicEnabled = true;
+        this.musicPlaying = false;
+        this.musicNodes = null;
     }
 
     init() {
@@ -20,6 +23,163 @@ class SoundManager {
     toggle() {
         this.enabled = !this.enabled;
         return this.enabled;
+    }
+
+    toggleMusic() {
+        this.musicEnabled = !this.musicEnabled;
+        if (this.musicEnabled && !this.musicPlaying) {
+            this.startMusic();
+        } else if (!this.musicEnabled && this.musicPlaying) {
+            this.stopMusic();
+        }
+        return this.musicEnabled;
+    }
+
+    startMusic() {
+        if (!this.audioContext || this.musicPlaying) return;
+
+        this.musicPlaying = true;
+
+        // Create master gain for music
+        this.musicGain = this.audioContext.createGain();
+        this.musicGain.gain.setValueAtTime(0.25, this.audioContext.currentTime);
+        this.musicGain.connect(this.audioContext.destination);
+
+        // Start the music loop
+        this.playMusicLoop();
+    }
+
+    playMusicLoop() {
+        if (!this.musicPlaying || !this.audioContext) return;
+
+        const now = this.audioContext.currentTime;
+        const beatDuration = 0.2; // 300 BPM feel
+        const loopLength = 16; // 16 beats per loop
+
+        // Bass notes (low synth)
+        const bassPattern = [
+            { beat: 0, freq: 55, dur: 2 },    // A1
+            { beat: 2, freq: 55, dur: 2 },    // A1
+            { beat: 4, freq: 73.42, dur: 2 }, // D2
+            { beat: 6, freq: 73.42, dur: 2 }, // D2
+            { beat: 8, freq: 65.41, dur: 2 }, // C2
+            { beat: 10, freq: 65.41, dur: 2 },// C2
+            { beat: 12, freq: 82.41, dur: 2 },// E2
+            { beat: 14, freq: 82.41, dur: 2 } // E2
+        ];
+
+        bassPattern.forEach(note => {
+            const osc = this.audioContext.createOscillator();
+            const gain = this.audioContext.createGain();
+
+            osc.type = 'sawtooth';
+            osc.frequency.value = note.freq;
+
+            const startTime = now + note.beat * beatDuration;
+            const endTime = startTime + note.dur * beatDuration;
+
+            gain.gain.setValueAtTime(0.001, startTime);
+            gain.gain.exponentialRampToValueAtTime(0.5, startTime + 0.05);
+            gain.gain.setValueAtTime(0.3, endTime - 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.001, endTime);
+
+            osc.connect(gain);
+            gain.connect(this.musicGain);
+
+            osc.start(startTime);
+            osc.stop(endTime);
+        });
+
+        // Arpeggio (high synth)
+        const arpNotes = [220, 277.18, 329.63, 440, 329.63, 277.18, 220, 164.81,
+                         220, 261.63, 329.63, 392, 329.63, 261.63, 220, 164.81];
+
+        arpNotes.forEach((freq, i) => {
+            const osc = this.audioContext.createOscillator();
+            const gain = this.audioContext.createGain();
+
+            osc.type = 'square';
+            osc.frequency.value = freq;
+
+            const startTime = now + i * beatDuration;
+
+            gain.gain.setValueAtTime(0.001, startTime);
+            gain.gain.exponentialRampToValueAtTime(0.12, startTime + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, startTime + beatDuration * 0.8);
+
+            osc.connect(gain);
+            gain.connect(this.musicGain);
+
+            osc.start(startTime);
+            osc.stop(startTime + beatDuration);
+        });
+
+        // Kick drum
+        [0, 4, 8, 12].forEach(beat => {
+            const osc = this.audioContext.createOscillator();
+            const gain = this.audioContext.createGain();
+
+            osc.type = 'sine';
+            const startTime = now + beat * beatDuration;
+
+            osc.frequency.setValueAtTime(150, startTime);
+            osc.frequency.exponentialRampToValueAtTime(40, startTime + 0.1);
+
+            gain.gain.setValueAtTime(0.5, startTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.15);
+
+            osc.connect(gain);
+            gain.connect(this.musicGain);
+
+            osc.start(startTime);
+            osc.stop(startTime + 0.15);
+        });
+
+        // Hi-hat
+        [2, 6, 10, 14].forEach(beat => {
+            const bufferSize = this.audioContext.sampleRate * 0.05;
+            const buffer = this.audioContext.createBuffer(1, bufferSize, this.audioContext.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let j = 0; j < bufferSize; j++) {
+                data[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / bufferSize, 3);
+            }
+
+            const noise = this.audioContext.createBufferSource();
+            noise.buffer = buffer;
+
+            const gain = this.audioContext.createGain();
+            const filter = this.audioContext.createBiquadFilter();
+            filter.type = 'highpass';
+            filter.frequency.value = 8000;
+
+            const startTime = now + beat * beatDuration;
+            gain.gain.setValueAtTime(0.15, startTime);
+
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.musicGain);
+
+            noise.start(startTime);
+        });
+
+        // Schedule next loop
+        const loopDuration = loopLength * beatDuration * 1000;
+        this.musicTimeout = setTimeout(() => {
+            this.playMusicLoop();
+        }, loopDuration - 100);
+    }
+
+    stopMusic() {
+        this.musicPlaying = false;
+        if (this.musicTimeout) {
+            clearTimeout(this.musicTimeout);
+            this.musicTimeout = null;
+        }
+        // Disconnect master gain to silence all playing nodes
+        if (this.musicGain) {
+            this.musicGain.disconnect();
+            this.musicGain = null;
+        }
     }
 
     // Laser shot sound

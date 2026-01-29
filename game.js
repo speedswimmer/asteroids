@@ -77,6 +77,10 @@ class Game {
                 soundManager.toggle();
             }
 
+            if (e.code === 'KeyN') {
+                soundManager.toggleMusic();
+            }
+
             if (e.code === 'Escape') {
                 if (this.state === GameState.PLAYING || this.state === GameState.PAUSED) {
                     this.exitGame();
@@ -109,6 +113,7 @@ class Game {
     exitGame() {
         this.state = GameState.START;
         soundManager.stopThrust();
+        soundManager.stopMusic();
         this.saveHighScore();
         this.showStartScreen();
     }
@@ -126,6 +131,7 @@ class Game {
                 <p>↓ or S - Hyperspace</p>
                 <p>SPACE - Fire</p>
                 <p>P - Pause | ESC - Exit</p>
+                <p>M - Sound | N - Music</p>
             </div>
         `;
     }
@@ -165,6 +171,9 @@ class Game {
     startGame() {
         soundManager.init();
         soundManager.startGame();
+        if (soundManager.musicEnabled) {
+            soundManager.startMusic();
+        }
 
         this.state = GameState.PLAYING;
         this.score = 0;
@@ -557,6 +566,7 @@ class Game {
 
         if (this.lives <= 0) {
             this.state = GameState.GAMEOVER;
+            soundManager.stopMusic();
             soundManager.gameOver();
             this.showGameOver();
         } else {
