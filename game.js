@@ -164,7 +164,6 @@ class Game {
                 <p>SPACE - Fire</p>
                 <p>P - Pause | ESC - Exit</p>
                 <p>M - Sound | N - Music</p>
-                <p>R - Reset High Score</p>
             </div>
         `;
     }
