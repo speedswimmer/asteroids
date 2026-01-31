@@ -99,6 +99,12 @@ class Game {
                 }
             }
 
+            if (e.code === 'KeyR') {
+                if (this.state === GameState.START || this.state === GameState.GAMEOVER) {
+                    this.resetHighScore();
+                }
+            }
+
             // Prevent scrolling with arrow keys
             if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
                 e.preventDefault();
@@ -119,6 +125,20 @@ class Game {
         if (this.score > this.highScore) {
             this.highScore = this.score;
             localStorage.setItem('asteroidsHighScore', this.highScore.toString());
+        }
+    }
+
+    resetHighScore() {
+        this.highScore = 0;
+        localStorage.removeItem('asteroidsHighScore');
+        soundManager.init();
+        soundManager.shoot(); // Audio feedback
+        this.updateUI();
+        // Refresh current screen to show updated high score
+        if (this.state === GameState.START) {
+            this.showStartScreen();
+        } else if (this.state === GameState.GAMEOVER) {
+            this.showGameOver();
         }
     }
 
@@ -144,6 +164,7 @@ class Game {
                 <p>SPACE - Fire</p>
                 <p>P - Pause | ESC - Exit</p>
                 <p>M - Sound | N - Music</p>
+                <p>R - Reset High Score</p>
             </div>
         `;
     }

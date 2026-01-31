@@ -81,4 +81,4 @@ High scores persist via `localStorage` (key: `asteroidsHighScore`). The `Game` c
 
 ## Controls
 
-Arrow keys or WASD for movement, Space to fire, P to pause, M to toggle sound, N to toggle music, ESC to exit game, Enter to start/restart.
+Arrow keys or WASD for movement, Space to fire, P to pause, M to toggle sound, N to toggle music, R to reset high score (from menu), ESC to exit game, Enter to start/restart.
