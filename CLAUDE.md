@@ -19,10 +19,26 @@ Open `index.html` directly in a browser. No server required.
 - `Asteroid`: Three sizes (large→medium→small), irregular polygon vertices generated randomly, `split()` method creates two smaller asteroids on hit
 - `Bullet`: Projectiles that expire when leaving screen bounds (no wrap-around)
 - `UFO`: Two sizes (large=slow/random shots/200pts, small=fast/aimed shots/1000pts), spawns from screen edges, moves horizontally with vertical wobble
-- `UFOBullet`: Yellow projectiles from UFOs, wrap around screen
+- `UFOBullet`: Yellow projectiles from UFOs, expire when leaving screen (no wrap-around)
 - `Explosion`: Particle effect for UFO destruction (yellow-red fading particles)
 
-**Sound** (`sound.js`): `SoundManager` uses Web Audio API to generate retro synthesizer sounds procedurally (oscillators, noise buffers, filters). Initialized on first user interaction to comply with browser autoplay policies. Global `soundManager` instance. Includes UFO sounds: `ufoAppear()`, `ufoShoot()`, `ufoHit()`, `ufoExplosion()`, and `extraLife()`.
+**Sound** (`sound.js`): `SoundManager` uses Web Audio API to generate retro synthesizer sounds procedurally (oscillators, noise buffers, filters). Initialized on first user interaction to comply with browser autoplay policies. Global `soundManager` instance. Includes UFO sounds: `ufoAppear()`, `ufoShoot()`, `ufoHit()`, `ufoExplosion()`, and `extraLife()`. Also includes background music system.
+
+## Background Music
+
+Procedural retro-synth soundtrack generated with Web Audio API with 4 different tracks that cycle per level:
+
+**Track 1 - Retro Space** (Levels 1, 5, 9...): A minor progression, sawtooth bass, square arpeggio
+**Track 2 - Danger Zone** (Levels 2, 6, 10...): E minor, fast tempo, aggressive square bass
+**Track 3 - Deep Space** (Levels 3, 7, 11...): C major, slower atmospheric, triangle bass, sine arpeggio
+**Track 4 - Final Battle** (Levels 4, 8, 12...): D minor, driving rhythm with snare drums
+
+Music control:
+- Starts automatically when game begins
+- Changes automatically on level progression via `setMusicTrack(level)`
+- Stops on game over or exit
+- Toggle with N key via `toggleMusic()`
+- Uses `musicGain` master node for clean on/off switching
 
 ## Key Game Constants (game.js)
 
@@ -55,6 +71,7 @@ Extra life awarded every 10,000 points. Tracked via `nextExtraLife` threshold in
 ## Visual Effects
 
 - **Starfield Background**: 100 stars with varying size and brightness, animated twinkle effect using sine wave
+- **Level-Based Background Colors**: Background color changes each level (cycles through 8 colors: dark blue, purple, green, brown, magenta, cyan, olive, violet)
 - **Level Display**: Current level shown in UI (light blue color)
 - **UFO Damage Feedback**: Damaged UFO flickers and turns red for 30 frames
 
@@ -64,4 +81,4 @@ High scores persist via `localStorage` (key: `asteroidsHighScore`). The `Game` c
 
 ## Controls
 
-Arrow keys or WASD for movement, Space to fire, P to pause, M to toggle sound, ESC to exit game, Enter to start/restart.
+Arrow keys or WASD for movement, Space to fire, P to pause, M to toggle sound, N to toggle music, ESC to exit game, Enter to start/restart.

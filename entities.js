@@ -500,11 +500,10 @@ class UFOBullet {
         this.x += this.velocityX;
         this.y += this.velocityY;
 
-        // Wrap around screen (unlike player bullets)
-        if (this.x < 0) this.x = canvasWidth;
-        if (this.x > canvasWidth) this.x = 0;
-        if (this.y < 0) this.y = canvasHeight;
-        if (this.y > canvasHeight) this.y = 0;
+        // Check if bullet left the screen (no wrap-around, same as player bullets)
+        if (this.x < 0 || this.x > canvasWidth || this.y < 0 || this.y > canvasHeight) {
+            this.lifespan = 0;
+        }
 
         this.lifespan--;
     }

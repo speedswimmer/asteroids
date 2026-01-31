@@ -7,6 +7,7 @@ class SoundManager {
         this.musicEnabled = true;
         this.musicPlaying = false;
         this.musicNodes = null;
+        this.currentMusicTrack = 1; // Track 1-4
     }
 
     init() {
@@ -35,6 +36,19 @@ class SoundManager {
         return this.musicEnabled;
     }
 
+    setMusicTrack(level) {
+        // Cycle through 4 different music tracks based on level
+        const newTrack = ((level - 1) % 4) + 1;
+        if (newTrack !== this.currentMusicTrack) {
+            this.currentMusicTrack = newTrack;
+            // Restart music with new track if music is playing
+            if (this.musicPlaying) {
+                this.stopMusic();
+                this.startMusic();
+            }
+        }
+    }
+
     startMusic() {
         if (!this.audioContext || this.musicPlaying) return;
 
@@ -53,26 +67,157 @@ class SoundManager {
         if (!this.musicPlaying || !this.audioContext) return;
 
         const now = this.audioContext.currentTime;
-        const beatDuration = 0.2; // 300 BPM feel
         const loopLength = 16; // 16 beats per loop
 
-        // Bass notes (low synth)
+        // Select track-specific settings
+        switch (this.currentMusicTrack) {
+            case 1:
+                this.playTrack1(now);
+                break;
+            case 2:
+                this.playTrack2(now);
+                break;
+            case 3:
+                this.playTrack3(now);
+                break;
+            case 4:
+                this.playTrack4(now);
+                break;
+            default:
+                this.playTrack1(now);
+        }
+
+        // Schedule next loop
+        const beatDuration = this.currentMusicTrack === 2 ? 0.15 :
+                            this.currentMusicTrack === 3 ? 0.25 : 0.2;
+        const loopDuration = loopLength * beatDuration * 1000;
+        this.musicTimeout = setTimeout(() => {
+            this.playMusicLoop();
+        }, loopDuration - 100);
+    }
+
+    // Track 1: Original - Retro Space (A minor progression)
+    playTrack1(now) {
+        const beatDuration = 0.2;
+
+        // Bass notes
         const bassPattern = [
             { beat: 0, freq: 55, dur: 2 },    // A1
-            { beat: 2, freq: 55, dur: 2 },    // A1
+            { beat: 2, freq: 55, dur: 2 },
             { beat: 4, freq: 73.42, dur: 2 }, // D2
-            { beat: 6, freq: 73.42, dur: 2 }, // D2
+            { beat: 6, freq: 73.42, dur: 2 },
             { beat: 8, freq: 65.41, dur: 2 }, // C2
-            { beat: 10, freq: 65.41, dur: 2 },// C2
+            { beat: 10, freq: 65.41, dur: 2 },
             { beat: 12, freq: 82.41, dur: 2 },// E2
-            { beat: 14, freq: 82.41, dur: 2 } // E2
+            { beat: 14, freq: 82.41, dur: 2 }
         ];
 
-        bassPattern.forEach(note => {
+        this.playBassPattern(now, bassPattern, beatDuration, 'sawtooth');
+
+        // Arpeggio
+        const arpNotes = [220, 277.18, 329.63, 440, 329.63, 277.18, 220, 164.81,
+                         220, 261.63, 329.63, 392, 329.63, 261.63, 220, 164.81];
+        this.playArpeggio(now, arpNotes, beatDuration, 'square');
+
+        // Drums
+        this.playKick(now, [0, 4, 8, 12], beatDuration);
+        this.playHiHat(now, [2, 6, 10, 14], beatDuration);
+    }
+
+    // Track 2: Fast & Aggressive - Danger Zone (E minor, faster tempo)
+    playTrack2(now) {
+        const beatDuration = 0.15; // Faster tempo
+
+        // Aggressive bass pattern
+        const bassPattern = [
+            { beat: 0, freq: 82.41, dur: 1 },  // E2
+            { beat: 1, freq: 82.41, dur: 1 },
+            { beat: 2, freq: 82.41, dur: 1 },
+            { beat: 3, freq: 73.42, dur: 1 },  // D2
+            { beat: 4, freq: 61.74, dur: 2 },  // B1
+            { beat: 6, freq: 55, dur: 2 },     // A1
+            { beat: 8, freq: 82.41, dur: 1 },  // E2
+            { beat: 9, freq: 82.41, dur: 1 },
+            { beat: 10, freq: 87.31, dur: 2 }, // F2
+            { beat: 12, freq: 73.42, dur: 2 }, // D2
+            { beat: 14, freq: 82.41, dur: 2 }  // E2
+        ];
+
+        this.playBassPattern(now, bassPattern, beatDuration, 'square');
+
+        // Fast arpeggio
+        const arpNotes = [329.63, 392, 493.88, 659.25, 493.88, 392, 329.63, 246.94,
+                         329.63, 349.23, 440, 523.25, 440, 349.23, 329.63, 246.94];
+        this.playArpeggio(now, arpNotes, beatDuration, 'sawtooth');
+
+        // Fast drums
+        this.playKick(now, [0, 2, 4, 6, 8, 10, 12, 14], beatDuration);
+        this.playHiHat(now, [1, 3, 5, 7, 9, 11, 13, 15], beatDuration);
+    }
+
+    // Track 3: Melodic & Atmospheric - Deep Space (C major, slower)
+    playTrack3(now) {
+        const beatDuration = 0.25; // Slower tempo
+
+        // Melodic bass
+        const bassPattern = [
+            { beat: 0, freq: 65.41, dur: 4 },  // C2
+            { beat: 4, freq: 87.31, dur: 4 },  // F2
+            { beat: 8, freq: 73.42, dur: 4 },  // D2
+            { beat: 12, freq: 98, dur: 4 }     // G2
+        ];
+
+        this.playBassPattern(now, bassPattern, beatDuration, 'triangle');
+
+        // Gentle arpeggio
+        const arpNotes = [261.63, 329.63, 392, 523.25, 392, 329.63, 261.63, 196,
+                         261.63, 349.23, 440, 523.25, 440, 349.23, 261.63, 196];
+        this.playArpeggio(now, arpNotes, beatDuration, 'sine');
+
+        // Light drums
+        this.playKick(now, [0, 8], beatDuration);
+        this.playHiHat(now, [4, 12], beatDuration);
+    }
+
+    // Track 4: Intense & Dark - Final Battle (D minor, driving rhythm)
+    playTrack4(now) {
+        const beatDuration = 0.18;
+
+        // Driving bass
+        const bassPattern = [
+            { beat: 0, freq: 73.42, dur: 1 },  // D2
+            { beat: 1, freq: 73.42, dur: 1 },
+            { beat: 2, freq: 69.30, dur: 1 },  // C#2
+            { beat: 3, freq: 65.41, dur: 1 },  // C2
+            { beat: 4, freq: 58.27, dur: 2 },  // Bb1
+            { beat: 6, freq: 55, dur: 2 },     // A1
+            { beat: 8, freq: 73.42, dur: 1 },  // D2
+            { beat: 9, freq: 73.42, dur: 1 },
+            { beat: 10, freq: 77.78, dur: 2 }, // Eb2
+            { beat: 12, freq: 65.41, dur: 2 }, // C2
+            { beat: 14, freq: 73.42, dur: 2 }  // D2
+        ];
+
+        this.playBassPattern(now, bassPattern, beatDuration, 'sawtooth');
+
+        // Intense arpeggio
+        const arpNotes = [293.66, 349.23, 440, 587.33, 440, 349.23, 293.66, 220,
+                         293.66, 369.99, 466.16, 587.33, 466.16, 369.99, 293.66, 220];
+        this.playArpeggio(now, arpNotes, beatDuration, 'square');
+
+        // Heavy drums
+        this.playKick(now, [0, 3, 4, 7, 8, 11, 12, 15], beatDuration);
+        this.playHiHat(now, [2, 6, 10, 14], beatDuration);
+        this.playSnare(now, [4, 12], beatDuration);
+    }
+
+    // Helper: Play bass pattern
+    playBassPattern(now, pattern, beatDuration, waveType) {
+        pattern.forEach(note => {
             const osc = this.audioContext.createOscillator();
             const gain = this.audioContext.createGain();
 
-            osc.type = 'sawtooth';
+            osc.type = waveType;
             osc.frequency.value = note.freq;
 
             const startTime = now + note.beat * beatDuration;
@@ -89,16 +234,15 @@ class SoundManager {
             osc.start(startTime);
             osc.stop(endTime);
         });
+    }
 
-        // Arpeggio (high synth)
-        const arpNotes = [220, 277.18, 329.63, 440, 329.63, 277.18, 220, 164.81,
-                         220, 261.63, 329.63, 392, 329.63, 261.63, 220, 164.81];
-
-        arpNotes.forEach((freq, i) => {
+    // Helper: Play arpeggio
+    playArpeggio(now, notes, beatDuration, waveType) {
+        notes.forEach((freq, i) => {
             const osc = this.audioContext.createOscillator();
             const gain = this.audioContext.createGain();
 
-            osc.type = 'square';
+            osc.type = waveType;
             osc.frequency.value = freq;
 
             const startTime = now + i * beatDuration;
@@ -113,9 +257,11 @@ class SoundManager {
             osc.start(startTime);
             osc.stop(startTime + beatDuration);
         });
+    }
 
-        // Kick drum
-        [0, 4, 8, 12].forEach(beat => {
+    // Helper: Play kick drum
+    playKick(now, beats, beatDuration) {
+        beats.forEach(beat => {
             const osc = this.audioContext.createOscillator();
             const gain = this.audioContext.createGain();
 
@@ -134,9 +280,11 @@ class SoundManager {
             osc.start(startTime);
             osc.stop(startTime + 0.15);
         });
+    }
 
-        // Hi-hat
-        [2, 6, 10, 14].forEach(beat => {
+    // Helper: Play hi-hat
+    playHiHat(now, beats, beatDuration) {
+        beats.forEach(beat => {
             const bufferSize = this.audioContext.sampleRate * 0.05;
             const buffer = this.audioContext.createBuffer(1, bufferSize, this.audioContext.sampleRate);
             const data = buffer.getChannelData(0);
@@ -161,12 +309,46 @@ class SoundManager {
 
             noise.start(startTime);
         });
+    }
 
-        // Schedule next loop
-        const loopDuration = loopLength * beatDuration * 1000;
-        this.musicTimeout = setTimeout(() => {
-            this.playMusicLoop();
-        }, loopDuration - 100);
+    // Helper: Play snare drum
+    playSnare(now, beats, beatDuration) {
+        beats.forEach(beat => {
+            const bufferSize = this.audioContext.sampleRate * 0.1;
+            const buffer = this.audioContext.createBuffer(1, bufferSize, this.audioContext.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let j = 0; j < bufferSize; j++) {
+                data[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / bufferSize, 2);
+            }
+
+            const noise = this.audioContext.createBufferSource();
+            noise.buffer = buffer;
+
+            const osc = this.audioContext.createOscillator();
+            const gain = this.audioContext.createGain();
+            const noiseGain = this.audioContext.createGain();
+
+            osc.type = 'triangle';
+            const startTime = now + beat * beatDuration;
+
+            osc.frequency.setValueAtTime(200, startTime);
+            osc.frequency.exponentialRampToValueAtTime(100, startTime + 0.05);
+
+            gain.gain.setValueAtTime(0.3, startTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.1);
+
+            noiseGain.gain.setValueAtTime(0.2, startTime);
+            noiseGain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.1);
+
+            osc.connect(gain);
+            gain.connect(this.musicGain);
+            noise.connect(noiseGain);
+            noiseGain.connect(this.musicGain);
+
+            osc.start(startTime);
+            osc.stop(startTime + 0.1);
+            noise.start(startTime);
+        });
     }
 
     stopMusic() {

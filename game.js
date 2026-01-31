@@ -7,6 +7,18 @@ const SHOOT_COOLDOWN = 15;
 const UFO_SPAWN_INTERVAL = 600; // frames (10 seconds at 60fps)
 const UFO_SPAWN_CHANCE = 0.3; // 30% chance when timer triggers
 
+// Level-based background colors (cycles through)
+const LEVEL_BACKGROUNDS = [
+    '#0a1628', // Dark blue (original)
+    '#1a0a28', // Dark purple
+    '#0a2818', // Dark green
+    '#281a0a', // Dark brown/orange
+    '#280a1a', // Dark red/magenta
+    '#0a2028', // Dark cyan
+    '#1a1a0a', // Dark olive
+    '#180a28'  // Dark violet
+];
+
 // Game state
 const GameState = {
     START: 'start',
@@ -579,6 +591,8 @@ class Game {
         this.updateUI();
         this.ship.reset(CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2);
         this.spawnAsteroids(INITIAL_ASTEROIDS + this.level - 1);
+        // Change music track based on level
+        soundManager.setMusicTrack(this.level);
     }
 
     updateUI() {
@@ -594,8 +608,9 @@ class Game {
     }
 
     render() {
-        // Clear canvas with dark blue background
-        this.ctx.fillStyle = '#0a1628';
+        // Clear canvas with level-based background color
+        const bgIndex = (this.level - 1) % LEVEL_BACKGROUNDS.length;
+        this.ctx.fillStyle = LEVEL_BACKGROUNDS[bgIndex];
         this.ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
         // Render starfield
